@@ -25,3 +25,22 @@ jobs:
 
     - name: Build with Gradle wrapper
       run: ./gradlew build --no-daemon
+
+    - name: Run functional tests
+      run: |
+        java -jar build/libs/composite-build-usage-example-0.0.1.jar --spring.profiles.active=dev > build/app.log 2>&1 &
+        APP_PID0=$!
+        trap "kill $APP_PID0" EXIT
+        for i in $(seq 1 60); do
+          if curl -s -o /dev/null http://localhost:9080/; then
+            break
+          fi
+          sleep 1
+        done
+        if ! curl -s -o /dev/null http://localhost:9080/; then
+          cat build/app.log
+          exit 1
+        fi
+        chmod +x func-test/gradlew
+        cd func-test
+        ./gradlew test --console=plain
