@@ -41,6 +41,5 @@ jobs:
           cat build/app.log
           exit 1
         fi
-        chmod +x func-test/gradlew
         cd func-test
         ./gradlew test --console=plain
